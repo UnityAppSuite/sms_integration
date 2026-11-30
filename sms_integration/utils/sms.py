@@ -44,11 +44,11 @@ def send_sms(phone_number, sms_template, context={}, sender_id=None, doc=None):
                 context
             )
         else:
-            frappe.log_error(title=f"Failed to send SMS to {phone_number}", message="SMS Provider not found")
+            frappe.log_error(title="SMS provider not found", message=f"No handler for provider {doc.sms_provider!r}; SMS to {phone_number} not sent")
     except frappe.ValidationError:
         raise
     except Exception:
-        frappe.log_error(title=f"Failed to send SMS to {phone_number}", message=frappe.get_traceback())
+        frappe.log_error(title="Failed to send SMS", message=f"To {phone_number}\n{frappe.get_traceback()}")
         return False
 
 
@@ -83,7 +83,7 @@ def business_lead_send_sms(doc, phone_number, message, template_id, sender_id=No
     }
 
     try:
-        response = requests.get(url, params=params)
+        response = requests.get(url, params=params, timeout=15)
         response.raise_for_status()
         res = response.json()
         if res.get("status") == "success":
