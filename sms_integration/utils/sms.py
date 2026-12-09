@@ -83,19 +83,19 @@ def business_lead_send_sms(doc, phone_number, message, template_id, sender_id=No
     }
 
     try:
-        response = requests.get(url, params=params)
+        response = requests.get(url, params=params, timeout=(5, 10))
         response.raise_for_status()
         res = response.json()
         if res.get("status") == "success":
             return True
         else:
-            frappe.logger("sms_integration").exception(
-                f"Failed to send SMS: {phone_number} {response.status_code}, {response.text}"
+            frappe.logger("sms_integration").error(
+                f"Business Lead rejected SMS: HTTP {response.status_code}"
             )
             return False
     except requests.RequestException as e:
-        frappe.logger("sms_integration").exception(
-            f"Failed to send SMS: {phone_number} {e}"
+        frappe.logger("sms_integration").error(
+            f"Business Lead request failed: {type(e).__name__}"
         )
         return False
 
